@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>لعبة الأسئلة (فريقين)</title>
+    <style>
+        body {
+            font-family: "Tahoma", sans-serif;
+            direction: rtl;
+            text-align: center;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 0;
+        }
+        h1 {
+            background: #333;
+            color: white;
+            margin: 0;
+            padding: 15px;
+        }
+        .team-setup {
+            margin: 30px;
+        }
+        input {
+            padding: 10px;
+            margin: 10px;
+            font-size: 16px;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 15px;
+        }
+        .card {
+            background: #fff;
+            border: 2px solid #333;
+            border-radius: 10px;
+            width: 200px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .card:hover {
+            background: #333;
+            color: white;
+        }
+        .quiz {
+            display: none;
+            margin: 30px auto;
+            max-width: 600px;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #333;
+        }
+        button {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #555;
+        }
+        .answer {
+            display: none;
+            margin-top: 15px;
+            font-weight: bold;
+            color: darkgreen;
+        }
+        #scoreBox {
+            font-size: 18px;
+            margin: 10px;
+            color: darkblue;
+            font-weight: bold;
+        }
+        #timer {
+            font-size: 20px;
+            font-weight: bold;
+            color: darkred;
+            margin: 10px;
+        }
+        #winnerBox {
+            display: none;
+            margin-top: 30px;
+            font-size: 26px;
+            font-weight: bold;
+            color: darkgreen;
+            background: #fff;
+            border: 2px solid #333;
+            border-radius: 10px;
+            padding: 20px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎮 لعبة الأسئلة - فريقين</h1>
+
+    <div class="team-setup" id="setup">
+        <h2>أدخل أسماء الفريقين</h2>
+        <input type="text" id="team1Name" placeholder="اسم الفريق الأول">
+        <input type="text" id="team2Name" placeholder="اسم الفريق الثاني">
+        <br>
+        <button onclick="startGame()">ابدأ اللعبة</button>
+    </div>
+
+    <div class="container" id="mainMenu" style="display:none;">
+        <div style="width:100%">
+            <div id="scoreBox"></div>
+            <div id="timer"></div>
+            <h2 id="turnBox"></h2>
+            <button onclick="announceWinner()">🏆 إعلان الفائز</button>
+        </div>
+        <div class="card" onclick="openQuiz('history')">🏛 التاريخ</div>
+        <div class="card" onclick="openQuiz('quran')">📖 القرآن</div>
+        <div class="card" onclick="openQuiz('geo')">🌍 الجغرافيا</div>
+        <div class="card" onclick="openQuiz('cars')">🚗 السيارات</div>
+        <div class="card" onclick="openQuiz('science')">🧪 العلوم</div>
+        <div class="card" onclick="openQuiz('culture')">🎭 الثقافة</div>
+        <div class="card" onclick="openQuiz('sahaba')">🌟 الصحابة</div>
+        <div class="card" onclick="openQuiz('inventions')">💡 الاختراعات</div>
+    </div>
+
+    <div class="quiz" id="quizBox">
+        <h2 id="quizTitle"></h2>
+        <div id="question"></div>
+        <button onclick="showAnswer()">إظهار الجواب</button>
+        <div class="answer" id="answer"></div>
+        <br>
+        <button onclick="correctAnswer()">✅ صح</button>
+        <button onclick="wrongAnswer()">❌ خطأ</button>
+        <br>
+        <button onclick="goHome()">العودة للرئيسية</button>
+    </div>
+
+    <div id="winnerBox"></div>
+
+    <script>
+        const questions = {
+            history: [
+                ["من هو مؤسس الدولة العباسية؟", "أبو العباس السفاح"],
+                ["في أي عام اكتشف كولومبوس أمريكا؟", "1492م"],
+                ["ما اسم آخر خليفة عباسي قُتل على يد المغول؟", "المستعصم بالله"],
+                ["من هو القائد المسلم في معركة حطين؟", "صلاح الدين الأيوبي"],
+                ["من هو الملك الإنجليزي الذي قاد الحملة الصليبية الثالثة؟", "ريتشارد قلب الأسد"],
+                ["ما اسم الدولة التي أسسها عبد الرحمن الداخل في الأندلس؟", "الدولة الأموية في الأندلس"]
+            ],
+            quran: [
+                ["كم عدد سور القرآن الكريم؟", "114 سورة"],
+                ["ما هي أطول سورة في القرآن؟", "سورة البقرة"],
+                ["ما أول ما نزل من القرآن الكريم؟", "اقرأ باسم ربك الذي خلق (سورة العلق)"],
+                ["ما السورة التي تسمى بقلب القرآن؟", "سورة يس"],
+                ["كم عدد السجدات في القرآن الكريم؟", "15 سجدة"],
+                ["ما السورة التي نزلت كاملة في بدر؟", "سورة الأنفال"]
+            ],
+            geo: [
+                ["ما عاصمة مصر؟", "القاهرة"],
+                ["ما أطول نهر في العالم؟", "نهر النيل"],
+                ["في أي قارة تقع بحيرة فيكتوريا؟", "إفريقيا"],
+                ["ما الدولة التي يمر بها خط الاستواء وعدد كبير من الجزر؟", "إندونيسيا"],
+                ["ما هي أعلى هضبة في العالم؟", "هضبة التبت"],
+                ["أي دولة يطلق عليها اسم بلاد الشمس المشرقة؟", "اليابان"]
+            ],
+            cars: [
+                ["ما هي أول شركة صنعت سيارة في العالم؟", "مرسيدس-بنز (كارل بنز عام 1886)"],
+                ["ما الدولة التي تُعتبر موطن شركة تويوتا؟", "اليابان"],
+                ["ما اسم السيارة الكهربائية التي تنتجها تسلا منذ 2017؟", "تسلا موديل 3"],
+                ["ما أسرع سيارة إنتاجية في العالم حتى 2023؟", "بوجاتي تشيرون سوبر سبورت 300+"],
+                ["ما نظام الأمان الذي ابتكرته فولفو عام 1959؟", "حزام الأمان ثلاثي النقاط"],
+                ["ما أول سيارة يتم إنتاجها بكميات كبيرة على خط التجميع؟", "فورد موديل T (1908)"]
+            ],
+            science: [
+                ["ما الكوكب الأقرب إلى الشمس؟", "عطارد"],
+                ["ما الغاز الذي يتنفسه الإنسان؟", "الأكسجين"],
+                ["ما الوحدة الأساسية لقياس شدة التيار الكهربائي؟", "الأمبير"],
+                ["من هو مكتشف قانون الجاذبية الأرضية؟", "إسحاق نيوتن"],
+                ["ما العنصر الكيميائي الذي يرمز له Au؟", "الذهب"],
+                ["كم عدد الكروموسومات في جسم الإنسان؟", "46 كروموسوماً"]
+            ],
+            culture: [
+                ["ما الحيوان الذي يُلقب بسفينة الصحراء؟", "الجمل"],
+                ["ما اللغة الأكثر انتشاراً في العالم؟", "الإنجليزية"],
+                ["من هو كاتب رواية البؤساء؟", "فيكتور هوغو"],
+                ["ما الدولة التي اخترعت الورق؟", "الصين"],
+                ["ما اسم أضخم تمثال في العالم موجود في الهند؟", "تمثال الوحدة"],
+                ["ما البحر الذي لا تطل عليه أي دولة عربية؟", "بحر اليابان"]
+            ],
+            sahaba: [
+                ["من هو أول من أسلم من الصبيان؟", "علي بن أبي طالب رضي الله عنه"],
+                ["من هو الصحابي الملقب بالفاروق؟", "عمر بن الخطاب رضي الله عنه"],
+                ["من هو الصحابي الذي بشره النبي بالجنة وهو حي؟", "العشرة المبشرون بالجنة (مثال: أبو بكر)"],
+                ["من هو الصحابي الذي كان يُلقب بأسد الله الغالب؟", "حمزة بن عبد المطلب رضي الله عنه"],
+                ["من هو الصحابي الذي جمع القرآن في مصحف واحد؟", "زيد بن ثابت رضي الله عنه"],
+                ["من هو الصحابي الذي نام في فراش النبي ليلة الهجرة؟", "علي بن أبي طالب رضي الله عنه"]
+            ],
+            inventions: [
+                ["من هو مخترع المصباح الكهربائي؟", "توماس إديسون"],
+                ["من هو مخترع الهاتف؟", "ألكسندر غراهام بيل"],
+                ["من هو العالم الذي اخترع الطباعة الحديثة؟", "يوهان غوتنبرغ"],
+                ["ما اسم أول حاسوب إلكتروني في التاريخ (1946)؟", "إينياك (ENIAC)"],
+                ["من اخترع الطائرة ذات المحرك؟", "الأخوان رايت"],
+                ["من هو مخترع شبكة الإنترنت (WWW)؟", "تيم بيرنرز-لي"]
+            ]
+        };
+
+        let team1 = "";
+        let team2 = "";
+        let scores = {1: 0, 2: 0};
+        let currentTeam = 1;
+        let currentCategory = "";
+        let currentIndex = 0;
+        let timer;
+        let timeLeft = 90;
+        const socialHandle = "snap:ar.pr4";
+
+        function startGame() {
+            team1 = document.getElementById("team1Name").value || "الفريق 1";
+            team2 = document.getElementById("team2Name").value || "الفريق 2";
+            document.getElementById("setup").style.display = "none";
+            document.getElementById("mainMenu").style.display = "flex";
+            updateScore();
+            updateTurnBox();
+            startTimer();
+        }
+
+        function updateScore() {
+            document.getElementById("scoreBox").innerText = `${team1}: ${scores[1]} نقطة | ${team2}: ${scores[2]} نقطة`;
+        }
+
+        function updateTurnBox() {
+            const turnName = currentTeam === 1 ? team1 : team2;
+            document.getElementById("turnBox").innerText = `🎯 دور: ${turnName}`;
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            timeLeft = 90;
+            document.getElementById("timer").innerText = `⏱ الوقت المتبقي: ${timeLeft} ثانية`;
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById("timer").innerText = `⏱ الوقت المتبقي: ${timeLeft} ثانية`;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    switchTurn();
+                }
+            }, 1000);
+        }
+
+        function switchTurn() {
+            currentTeam = currentTeam === 1 ? 2 : 1;
+            updateTurnBox();
+            startTimer();
+            goHome();
+        }
+
+        function openQuiz(category) {
+            currentCategory = category;
+            currentIndex = 0;
+            document.getElementById("mainMenu").style.display = "none";
+            document.getElementById("quizBox").style.display = "block";
+
+            // Corrected code to get the card title
+            const cardTitle = document.querySelector(`.card[onclick="openQuiz('${category}')"]`).innerText;
+            document.getElementById("quizTitle").innerText = `أسئلة ${cardTitle}`;
+
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentCategory][currentIndex];
+            document.getElementById("question").innerText = q[0];
+            document.getElementById("answer").innerText = q[1];
+            document.getElementById("answer").style.display = "none";
+        }
+
+        function showAnswer() {
+            document.getElementById("answer").style.display = "block";
+        }
+
+        function correctAnswer() {
+            scores[currentTeam]++;
+            updateScore();
+            nextQuestion();
+        }
+
+        function wrongAnswer() {
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < questions[currentCategory].length) {
+                loadQuestion();
+            } else {
+                alert("✅ انتهت الأسئلة في هذا المجال");
+                goHome();
+            }
+        }
+
+        function goHome() {
+            document.getElementById("quizBox").style.display = "none";
+            document.getElementById("mainMenu").style.display = "flex";
+        }
+
+        function announceWinner() {
+            let msg = "";
+            if (scores[1] > scores[2]) {
+                msg = `🥇 ${team1} - مبروك فزت بتحدي عادل<br>${socialHandle}`;
+            } else if (scores[2] > scores[1]) {
+                msg = `🥇 ${team2} - مبروك فزت بتحدي عادل<br>${socialHandle}`;
+            } else {
+                msg = "🤝 النتيجة: تعادل!";
+            }
+            const winnerBox = document.getElementById("winnerBox");
+            winnerBox.innerHTML = msg;
+            winnerBox.style.display = "block";
+        }
+    </script>
+</body>
+</html>
